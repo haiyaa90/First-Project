@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f2eb">
-    <title>Looseleaf — a place for your words</title>
+    <title>Looseleaf — stories worth sharing</title>
     <style>
       :root {
         color-scheme: light;
@@ -20,23 +20,22 @@
       body {
         min-height: 100vh;
         margin: 0;
-        padding: 48px 24px;
+        padding: 32px 24px 64px;
         background:
           radial-gradient(ellipse at 12% 8%, rgba(233, 220, 187, .5), transparent 34rem),
           #f5f2eb;
       }
 
-      button { font: inherit; }
+      button, input, textarea { font: inherit; }
+      button { cursor: pointer; }
 
-      .page {
-        width: min(100%, 860px);
-        margin: 0 auto;
-      }
+      .page { width: min(100%, 900px); margin: 0 auto; }
 
       .topline {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 18px;
         margin-bottom: 48px;
       }
 
@@ -44,9 +43,11 @@
         display: flex;
         gap: 10px;
         align-items: center;
+        color: #242a24;
         font-size: 15px;
         font-weight: 750;
         letter-spacing: -.03em;
+        text-decoration: none;
       }
 
       .brand-mark {
@@ -61,12 +62,40 @@
         font-size: 19px;
       }
 
-      .private-note {
-        color: #7c8178;
-        font-size: 12px;
+      .top-actions { display: flex; align-items: center; gap: 12px; }
+      .signed-in { color: #73786f; font-size: 12px; }
+
+      .tabs {
+        display: flex;
+        gap: 6px;
+        width: fit-content;
+        margin-bottom: 38px;
+        padding: 4px;
+        border: 1px solid #e6e1d6;
+        border-radius: 11px;
+        background: rgba(255, 254, 250, .75);
       }
 
-      .intro { margin-bottom: 28px; }
+      .tab {
+        min-height: 36px;
+        padding: 0 16px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: #73786f;
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      .tab[aria-selected="true"] { background: #355b46; color: #fffefa; }
+
+      .intro {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 28px;
+      }
 
       h1 {
         margin: 0;
@@ -78,260 +107,627 @@
       }
 
       .subtitle {
+        max-width: 560px;
         margin: 12px 0 0;
         color: #73786f;
         font-size: 15px;
         line-height: 1.6;
       }
 
-      .paper {
-        overflow: hidden;
-        border: 1px solid #e6e1d6;
-        border-radius: 16px;
-        background: #fffefa;
-        box-shadow: 0 18px 55px rgba(49, 56, 44, .07), 0 2px 6px rgba(49, 56, 44, .03);
-      }
-
-      .paper-top {
-        display: flex;
-        min-height: 54px;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 20px;
-        border-bottom: 1px solid #efede6;
-      }
-
-      .paper-label {
-        color: #8a8e85;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: .12em;
-        text-transform: uppercase;
-      }
-
-      .save-status {
+      .button {
         display: inline-flex;
-        gap: 7px;
+        min-height: 38px;
         align-items: center;
-        color: #858a81;
-        font-size: 12px;
-      }
-
-      .status-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #6a9a70;
-      }
-
-      textarea {
-        display: block;
-        width: 100%;
-        min-height: 390px;
-        resize: vertical;
-        padding: 26px 28px;
-        border: 0;
-        outline: 0;
-        background: transparent;
-        color: #30362f;
-        font: 16px/1.8 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        tab-size: 2;
-      }
-
-      textarea::placeholder {
-        color: #b7b9b1;
-        opacity: 1;
-      }
-
-      textarea:focus-visible {
-        box-shadow: inset 0 0 0 2px #8ca892;
-      }
-
-      .paper-bottom {
-        display: flex;
-        min-height: 58px;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        padding: 10px 18px 10px 22px;
-        border-top: 1px solid #efede6;
-      }
-
-      .counts {
-        display: flex;
-        gap: 18px;
-        color: #8a8e85;
-        font-size: 12px;
-        white-space: nowrap;
-      }
-
-      .counts strong {
-        color: #555d53;
-        font-weight: 650;
-      }
-
-      .actions {
-        display: flex;
-        gap: 8px;
-      }
-
-      .action {
-        min-height: 34px;
-        padding: 0 12px;
+        justify-content: center;
+        padding: 0 14px;
         border: 1px solid #e5e3db;
         border-radius: 8px;
         background: #fffefa;
-        color: #555d53;
-        cursor: pointer;
+        color: #4f584e;
         font-size: 12px;
         font-weight: 650;
+        text-decoration: none;
         transition: background .15s, border-color .15s, transform .15s;
       }
 
-      .action:hover {
-        transform: translateY(-1px);
-        border-color: #bfc9bf;
-        background: #f7f8f3;
-      }
-
-      .action:focus-visible {
+      .button:hover { transform: translateY(-1px); border-color: #bfc9bf; background: #f7f8f3; }
+      .button.primary { border-color: #355b46; background: #355b46; color: #fffefa; }
+      .button.primary:hover { background: #294a38; }
+      .button.danger { color: #9c5145; }
+      .button:focus-visible, .tab:focus-visible, input:focus-visible, textarea:focus-visible {
         outline: 3px solid rgba(83, 125, 94, .35);
         outline-offset: 2px;
       }
 
-      .action.primary {
-        border-color: #355b46;
-        background: #355b46;
-        color: #fffefa;
+      .panel {
+        border: 1px solid #e6e1d6;
+        border-radius: 16px;
+        background: #fffefa;
+        box-shadow: 0 18px 55px rgba(49, 56, 44, .06), 0 2px 6px rgba(49, 56, 44, .03);
       }
 
-      .action.primary:hover { background: #294a38; }
-
-      .hint {
-        margin: 18px 2px 0;
-        color: #92958d;
-        font-size: 12px;
+      .notice {
+        margin: 0 0 24px;
+        padding: 14px 16px;
+        border: 1px solid #e5dfcc;
+        border-radius: 10px;
+        background: #fbf7e9;
+        color: #655c41;
+        font-size: 13px;
+        line-height: 1.55;
       }
 
-      kbd {
-        padding: 2px 5px;
-        border: 1px solid #dedbd2;
-        border-radius: 4px;
-        background: #faf8f2;
-        color: #74796f;
-        font: inherit;
-        font-size: 10px;
+      .notice.error { border-color: #edc9c1; background: #fff2ef; color: #843e34; }
+      .notice[hidden], [hidden] { display: none !important; }
+
+      .article-list { display: grid; gap: 18px; }
+      .article-card { overflow: hidden; }
+
+      .article-image {
+        display: block;
+        width: 100%;
+        max-height: 430px;
+        object-fit: cover;
+        background: #eeece4;
       }
 
-      @media (max-width: 560px) {
-        body { padding: 28px 16px; }
-        .topline { margin-bottom: 38px; }
-        .paper-top { padding: 0 15px; }
-        textarea { min-height: 330px; padding: 20px 17px; font-size: 14px; }
-        .paper-bottom { align-items: flex-start; flex-direction: column; padding: 14px 15px; }
-        .actions { width: 100%; }
-        .action { flex: 1; }
+      .article-content { padding: 24px 26px 26px; }
+      .article-meta { color: #8a8e85; font-size: 12px; }
+
+      .article-title {
+        margin: 10px 0 12px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(25px, 4vw, 34px);
+        font-weight: 500;
+        letter-spacing: -.035em;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+      }
+
+      .article-body {
+        color: #50574f;
+        font-size: 15px;
+        line-height: 1.8;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+
+      .article-byline { margin-top: 20px; color: #7a8077; font-size: 12px; }
+      .empty-state { padding: 45px 24px; text-align: center; }
+      .empty-state h2 { margin: 0 0 8px; font-family: Georgia, serif; font-size: 25px; font-weight: 500; }
+      .empty-state p { margin: 0; color: #7c8178; font-size: 14px; line-height: 1.6; }
+
+      .editor, .auth-card, .profile-card { padding: 24px; margin-bottom: 22px; }
+      .editor h2, .auth-card h2, .profile-card h2 {
+        margin: 0 0 18px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 25px;
+        font-weight: 500;
+      }
+
+      .field { display: grid; gap: 7px; margin-bottom: 16px; }
+      .field label { color: #555d53; font-size: 12px; font-weight: 700; }
+
+      .field input, .field textarea {
+        width: 100%;
+        min-height: 42px;
+        padding: 10px 12px;
+        border: 1px solid #e5e3db;
+        border-radius: 8px;
+        background: #fffefa;
+        color: #30362f;
+        font-size: 14px;
+      }
+
+      .field textarea { min-height: 170px; resize: vertical; line-height: 1.65; }
+      .field textarea.short { min-height: 100px; }
+      .field input[type="file"] { padding: 8px; }
+      .field-hint { color: #898e85; font-size: 11px; }
+      .form-actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+      .form-message { margin: 12px 0 0; color: #7c8178; font-size: 12px; }
+      .form-message.error { color: #9c4135; }
+
+      .auth-switch { margin: 14px 0 0; color: #73786f; font-size: 12px; }
+      .text-button { padding: 0; border: 0; background: transparent; color: #355b46; font-weight: 700; }
+
+      .profile-heading {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 24px;
+      }
+
+      .avatar {
+        display: grid;
+        width: 76px;
+        height: 76px;
+        flex: 0 0 76px;
+        place-items: center;
+        overflow: hidden;
+        border-radius: 50%;
+        background: #e8ebdf;
+        color: #355b46;
+        font-family: Georgia, serif;
+        font-size: 26px;
+      }
+
+      .avatar img { width: 100%; height: 100%; object-fit: cover; }
+      .profile-name { margin: 0; font-family: Georgia, serif; font-size: 27px; font-weight: 500; }
+      .profile-bio { margin: 6px 0 0; color: #73786f; font-size: 13px; line-height: 1.6; white-space: pre-wrap; }
+      .section-heading { margin: 32px 0 14px; font-family: Georgia, serif; font-size: 24px; font-weight: 500; }
+      .small-articles { display: grid; gap: 10px; }
+      .small-article { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 14px 16px; }
+      .small-article strong { font-family: Georgia, serif; font-size: 17px; font-weight: 500; }
+      .small-article span { display: block; margin-top: 4px; color: #898e85; font-size: 11px; }
+
+      .footer-note { margin: 24px 2px 0; color: #92958d; font-size: 11px; line-height: 1.6; }
+
+      @media (max-width: 600px) {
+        body { padding: 24px 15px 44px; }
+        .topline { margin-bottom: 35px; }
+        .tabs { margin-bottom: 30px; }
+        .intro { align-items: flex-start; flex-direction: column; }
+        .article-content { padding: 19px; }
+        .editor, .auth-card, .profile-card { padding: 19px; }
+        .signed-in { max-width: 115px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       }
     </style>
   </head>
   <body>
     <main class="page">
       <header class="topline">
-        <div class="brand"><span class="brand-mark" aria-hidden="true">l</span> looseleaf</div>
-        <span class="private-note">Just for you · saved on this device</span>
+        <a class="brand" href="#" aria-label="Looseleaf home">
+          <span class="brand-mark" aria-hidden="true">l</span> looseleaf
+        </a>
+        <div class="top-actions">
+          <span class="signed-in" id="signed-in-label"></span>
+          <button class="button" id="auth-button" type="button" hidden>Sign in</button>
+        </div>
       </header>
 
-      <section class="intro" aria-labelledby="page-title">
-        <h1 id="page-title">A place for your words.</h1>
-        <p class="subtitle">Notes, snippets, half-thoughts. Drop it all here and come back whenever.</p>
+      <nav class="tabs" aria-label="Main navigation">
+        <button class="tab" id="articles-tab" type="button" role="tab" aria-selected="true" aria-controls="articles-view">Articles</button>
+        <button class="tab" id="profile-tab" type="button" role="tab" aria-selected="false" aria-controls="profile-view">Profile</button>
+      </nav>
+
+      <div class="notice" id="setup-notice" role="status" hidden></div>
+      <div class="notice error" id="global-error" role="alert" hidden></div>
+
+      <section id="articles-view" role="tabpanel" aria-labelledby="articles-tab">
+        <div class="intro">
+          <div>
+            <h1>Stories worth sharing.</h1>
+            <p class="subtitle">A little corner of the internet for your ideas, stories, and images.</p>
+          </div>
+          <button class="button primary" id="write-button" type="button" hidden>Write an article</button>
+        </div>
+
+        <form class="panel editor" id="article-form" hidden>
+          <h2>Write an article</h2>
+          <div class="field">
+            <label for="article-title">Title</label>
+            <input id="article-title" name="title" maxlength="160" required placeholder="Give your story a title">
+          </div>
+          <div class="field">
+            <label for="article-body">Your article</label>
+            <textarea id="article-body" name="body" maxlength="30000" required placeholder="Start writing…"></textarea>
+          </div>
+          <div class="field">
+            <label for="article-image">Add an image (optional)</label>
+            <input id="article-image" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+            <span class="field-hint">JPEG, PNG, WebP, or GIF; up to 8 MB.</span>
+          </div>
+          <div class="field">
+            <label for="image-alt">Image description (for accessibility)</label>
+            <input id="image-alt" name="imageAlt" maxlength="300" placeholder="Describe the image">
+          </div>
+          <div class="form-actions">
+            <button class="button primary" type="submit">Publish article</button>
+            <button class="button" id="cancel-article" type="button">Cancel</button>
+          </div>
+          <p class="form-message" id="article-message" role="status"></p>
+        </form>
+
+        <div class="article-list" id="article-list" aria-live="polite"></div>
       </section>
 
-      <section class="paper" aria-label="Your text">
-        <div class="paper-top">
-          <span class="paper-label">Untitled note</span>
-          <span class="save-status" role="status" aria-live="polite">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span id="save-status">Saved</span>
-          </span>
+      <section id="profile-view" role="tabpanel" aria-labelledby="profile-tab" hidden>
+        <div class="intro">
+          <div>
+            <h1>Your profile.</h1>
+            <p class="subtitle">A little about the person behind the stories.</p>
+          </div>
         </div>
-        <textarea id="note" aria-label="Write or paste your text here" placeholder="Start typing, or paste something in…"></textarea>
-        <div class="paper-bottom">
-          <div class="counts" aria-live="polite">
-            <span><strong id="word-count">0</strong> words</span>
-            <span><strong id="char-count">0</strong> characters</span>
+
+        <div class="panel auth-card" id="auth-card" hidden>
+          <h2 id="auth-title">Welcome back</h2>
+          <p class="subtitle" style="margin: -8px 0 20px">Sign in or create an account to write articles and set up your profile.</p>
+          <form id="auth-form">
+            <div class="field">
+              <label for="auth-email">Email</label>
+              <input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com">
+            </div>
+            <div class="field">
+              <label for="auth-password">Password</label>
+              <input id="auth-password" type="password" minlength="8" autocomplete="current-password" required placeholder="At least 8 characters">
+            </div>
+            <div class="form-actions">
+              <button class="button primary" id="auth-submit" type="submit">Sign in</button>
+              <button class="button" id="auth-mode" type="button">Create account</button>
+            </div>
+            <p class="form-message" id="auth-message" role="status"></p>
+          </form>
+        </div>
+
+        <div id="profile-content" hidden>
+          <div class="panel profile-card">
+            <div class="profile-heading">
+              <div class="avatar" id="profile-avatar" aria-hidden="true"></div>
+              <div>
+                <h2 class="profile-name" id="profile-name"></h2>
+                <p class="profile-bio" id="profile-bio"></p>
+              </div>
+            </div>
+            <form id="profile-form">
+              <h2>Edit profile</h2>
+              <div class="field">
+                <label for="display-name">Display name</label>
+                <input id="display-name" maxlength="60" required placeholder="Your name">
+              </div>
+              <div class="field">
+                <label for="profile-bio-input">About you</label>
+                <textarea class="short" id="profile-bio-input" maxlength="500" placeholder="What do you like to write about?"></textarea>
+              </div>
+              <div class="field">
+                <label for="avatar-image">Profile picture (optional)</label>
+                <input id="avatar-image" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+                <span class="field-hint">JPEG, PNG, WebP, or GIF; up to 8 MB.</span>
+              </div>
+              <div class="form-actions">
+                <button class="button primary" type="submit">Save profile</button>
+              </div>
+              <p class="form-message" id="profile-message" role="status"></p>
+            </form>
           </div>
-          <div class="actions">
-            <button class="action" id="clear-button" type="button">Clear</button>
-            <button class="action" id="copy-button" type="button">Copy</button>
-            <button class="action primary" id="download-button" type="button">Download .txt</button>
-          </div>
+          <h2 class="section-heading">Your articles</h2>
+          <div class="small-articles" id="my-articles"></div>
         </div>
       </section>
-      <p class="hint">Your note stays in this browser. Use <kbd>Ctrl</kbd> + <kbd>A</kbd> to select everything.</p>
+
+      <p class="footer-note">Articles and profile details are public. Keep personal or sensitive information out of anything you publish.</p>
     </main>
 
-    <script>
-      const STORAGE_KEY = "looseleaf-note";
-      const note = document.querySelector("#note");
-      const wordCount = document.querySelector("#word-count");
-      const charCount = document.querySelector("#char-count");
-      const saveStatus = document.querySelector("#save-status");
-      let saveTimer;
+    <script type="module">
+      import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-      function updateCounts() {
-        const text = note.value;
-        const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-        wordCount.textContent = words.toLocaleString();
-        charCount.textContent = text.length.toLocaleString();
+      const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+      const SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLIC_ANON_KEY";
+      const IMAGE_BUCKET = "article-images";
+      const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+      const configured = !SUPABASE_URL.startsWith("YOUR_") && !SUPABASE_ANON_KEY.startsWith("YOUR_");
+      const setupNotice = document.querySelector("#setup-notice");
+      const globalError = document.querySelector("#global-error");
+      const articleList = document.querySelector("#article-list");
+      const articleForm = document.querySelector("#article-form");
+      const articleMessage = document.querySelector("#article-message");
+      const authCard = document.querySelector("#auth-card");
+      const authMessage = document.querySelector("#auth-message");
+      const profileContent = document.querySelector("#profile-content");
+      const profileMessage = document.querySelector("#profile-message");
+      const articlesTab = document.querySelector("#articles-tab");
+      const profileTab = document.querySelector("#profile-tab");
+      const articlesView = document.querySelector("#articles-view");
+      const profileView = document.querySelector("#profile-view");
+      let supabase;
+      let user = null;
+      let profile = null;
+      let creatingAccount = false;
+
+      function escapeHtml(value = "") {
+        return String(value).replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[char]);
       }
 
-      function saveNote() {
-        try {
-          localStorage.setItem(STORAGE_KEY, note.value);
-          saveStatus.textContent = "Saved";
-        } catch {
-          saveStatus.textContent = "Could not save";
-        }
+      function setMessage(element, message, isError = false) {
+        element.textContent = message;
+        element.classList.toggle("error", isError);
       }
 
-      note.value = localStorage.getItem(STORAGE_KEY) || "";
-      updateCounts();
+      function showError(message) {
+        globalError.textContent = message;
+        globalError.hidden = false;
+      }
 
-      note.addEventListener("input", () => {
-        updateCounts();
-        saveStatus.textContent = "Saving…";
-        clearTimeout(saveTimer);
-        saveTimer = setTimeout(saveNote, 250);
-      });
+      function clearError() {
+        globalError.hidden = true;
+        globalError.textContent = "";
+      }
 
-      document.querySelector("#clear-button").addEventListener("click", () => {
-        if (!note.value || window.confirm("Clear your note? This can't be undone.")) {
-          note.value = "";
-          updateCounts();
-          saveNote();
-          note.focus();
+      function setTab(tab) {
+        const showArticles = tab === "articles";
+        articlesTab.setAttribute("aria-selected", String(showArticles));
+        profileTab.setAttribute("aria-selected", String(!showArticles));
+        articlesView.hidden = !showArticles;
+        profileView.hidden = showArticles;
+        if (!showArticles && configured) refreshProfile();
+      }
+
+      function imageUrl(path) {
+        if (!path || !supabase) return "";
+        return supabase.storage.from(IMAGE_BUCKET).getPublicUrl(path).data.publicUrl;
+      }
+
+      function avatarMarkup(name, path) {
+        const url = imageUrl(path);
+        return url
+          ? `<img src="${escapeHtml(url)}" alt="">`
+          : escapeHtml((name || "?").trim().charAt(0).toUpperCase() || "?");
+      }
+
+      function formatDate(date) {
+        return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(date));
+      }
+
+      async function loadArticles() {
+        articleList.innerHTML = "";
+        if (!configured) {
+          articleList.innerHTML = `<div class="panel empty-state"><h2>Connect your site to Supabase</h2><p>Once the project URL and public key are set, published articles will appear here for everyone.</p></div>`;
+          return;
         }
+
+        const { data: articles, error } = await supabase
+          .from("articles")
+          .select("id, author_id, title, body, image_path, image_alt, created_at")
+          .order("created_at", { ascending: false });
+
+        if (error) {
+          showError(`Could not load articles: ${error.message}`);
+          return;
+        }
+
+        if (!articles.length) {
+          articleList.innerHTML = `<div class="panel empty-state"><h2>A fresh page</h2><p>No articles yet. Sign in and publish the first one.</p></div>`;
+          return;
+        }
+
+        const authorIds = [...new Set(articles.map((item) => item.author_id))];
+        const { data: authors, error: authorError } = await supabase
+          .from("profiles")
+          .select("id, display_name, avatar_path")
+          .in("id", authorIds);
+        if (authorError) showError(`Articles loaded, but author details could not be loaded: ${authorError.message}`);
+        const authorMap = new Map((authors || []).map((author) => [author.id, author]));
+
+        articleList.innerHTML = articles.map((article) => {
+          const author = authorMap.get(article.author_id);
+          const title = escapeHtml(article.title);
+          const body = escapeHtml(article.body);
+          const photo = imageUrl(article.image_path);
+          const authorName = escapeHtml(author?.display_name || "Looseleaf writer");
+          return `<article class="panel article-card">
+            ${photo ? `<img class="article-image" src="${escapeHtml(photo)}" alt="${escapeHtml(article.image_alt || "")}">` : ""}
+            <div class="article-content">
+              <div class="article-meta">${formatDate(article.created_at)}</div>
+              <h2 class="article-title">${title}</h2>
+              <div class="article-body">${body}</div>
+              <div class="article-byline">By ${authorName}</div>
+              ${user?.id === article.author_id ? `<div class="form-actions" style="margin-top:16px"><button class="button danger delete-article" type="button" data-id="${escapeHtml(article.id)}">Delete article</button></div>` : ""}
+            </div>
+          </article>`;
+        }).join("");
+
+        articleList.querySelectorAll(".delete-article").forEach((button) => {
+          button.addEventListener("click", () => deleteArticle(button.dataset.id));
+        });
+      }
+
+      async function uploadImage(file) {
+        if (!file) return null;
+        if (!file.type.startsWith("image/") || !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
+          throw new Error("Choose a JPEG, PNG, WebP, or GIF image.");
+        }
+        if (file.size > MAX_IMAGE_BYTES) throw new Error("Images must be 8 MB or smaller.");
+
+        const extension = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" })[file.type];
+        const path = `${user.id}/${crypto.randomUUID()}.${extension}`;
+        const { error } = await supabase.storage.from(IMAGE_BUCKET).upload(path, file, {
+          contentType: file.type,
+          upsert: false
+        });
+        if (error) throw error;
+        return path;
+      }
+
+      async function deleteArticle(id) {
+        if (!window.confirm("Delete this article? This cannot be undone.")) return;
+        clearError();
+        const { error } = await supabase.from("articles").delete().eq("id", id).eq("author_id", user.id);
+        if (error) {
+          showError(`Could not delete the article: ${error.message}`);
+          return;
+        }
+        await loadArticles();
+        await refreshProfile();
+      }
+
+      async function refreshProfile() {
+        if (!configured || !user) {
+          authCard.hidden = !configured;
+          profileContent.hidden = true;
+          return;
+        }
+        authCard.hidden = true;
+        profileContent.hidden = false;
+
+        const [{ data: profileData, error: profileError }, { data: articles, error: articlesError }] = await Promise.all([
+          supabase.from("profiles").select("display_name, bio, avatar_path").eq("id", user.id).maybeSingle(),
+          supabase.from("articles").select("id, title, created_at").eq("author_id", user.id).order("created_at", { ascending: false })
+        ]);
+        if (profileError || articlesError) {
+          showError(`Could not load your profile: ${(profileError || articlesError).message}`);
+          return;
+        }
+        profile = profileData || { display_name: "", bio: "", avatar_path: null };
+        const displayName = profile.display_name || user.email || "Your profile";
+        document.querySelector("#profile-name").textContent = displayName;
+        document.querySelector("#profile-bio").textContent = profile.bio || "Add a short bio so readers can get to know you.";
+        document.querySelector("#profile-avatar").innerHTML = avatarMarkup(displayName, profile.avatar_path);
+        document.querySelector("#display-name").value = profile.display_name || "";
+        document.querySelector("#profile-bio-input").value = profile.bio || "";
+        document.querySelector("#my-articles").innerHTML = articles.length
+          ? articles.map((article) => `<div class="panel small-article"><div><strong>${escapeHtml(article.title)}</strong><span>${formatDate(article.created_at)}</span></div></div>`).join("")
+          : `<div class="panel empty-state"><p>Your published articles will show up here.</p></div>`;
+      }
+
+      async function refreshSession() {
+        if (!configured) return;
+        const { data, error } = await supabase.auth.getSession();
+        if (error) {
+          showError(`Could not check your sign-in: ${error.message}`);
+          return;
+        }
+        user = data.session?.user || null;
+        updateSignedInState();
+        await loadArticles();
+        if (!profileView.hidden) await refreshProfile();
+      }
+
+      function updateSignedInState() {
+        document.querySelector("#auth-button").hidden = !configured;
+        document.querySelector("#auth-button").textContent = user ? "Sign out" : "Sign in";
+        document.querySelector("#signed-in-label").textContent = user?.email || "";
+        document.querySelector("#write-button").hidden = !user;
+      }
+
+      articlesTab.addEventListener("click", () => setTab("articles"));
+      profileTab.addEventListener("click", () => setTab("profile"));
+
+      document.querySelector("#write-button").addEventListener("click", () => {
+        articleForm.hidden = false;
+        document.querySelector("#article-title").focus();
       });
 
-      document.querySelector("#copy-button").addEventListener("click", async (event) => {
+      document.querySelector("#cancel-article").addEventListener("click", () => {
+        articleForm.reset();
+        articleForm.hidden = true;
+        setMessage(articleMessage, "");
+      });
+
+      articleForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!user) return;
+        clearError();
+        const submit = articleForm.querySelector('[type="submit"]');
+        submit.disabled = true;
+        setMessage(articleMessage, "Publishing…");
         try {
-          await navigator.clipboard.writeText(note.value);
-          event.currentTarget.textContent = "Copied!";
+          const imageFile = document.querySelector("#article-image").files[0];
+          const imagePath = await uploadImage(imageFile);
+          const { error } = await supabase.from("articles").insert({
+            author_id: user.id,
+            title: document.querySelector("#article-title").value.trim(),
+            body: document.querySelector("#article-body").value.trim(),
+            image_path: imagePath,
+            image_alt: document.querySelector("#image-alt").value.trim() || null
+          });
+          if (error) throw error;
+          articleForm.reset();
+          articleForm.hidden = true;
+          setMessage(articleMessage, "");
+          await loadArticles();
+          await refreshProfile();
         } catch (error) {
-          event.currentTarget.textContent = "Copy failed";
+          setMessage(articleMessage, error.message || "Could not publish the article.", true);
+        } finally {
+          submit.disabled = false;
         }
-        setTimeout(() => { event.currentTarget.textContent = "Copy"; }, 1400);
       });
 
-      document.querySelector("#download-button").addEventListener("click", () => {
-        const blob = new Blob([note.value], { type: "text/plain;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = "looseleaf-note.txt";
-        link.click();
-        URL.revokeObjectURL(url);
+      document.querySelector("#profile-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!user) return;
+        clearError();
+        const submit = event.currentTarget.querySelector('[type="submit"]');
+        submit.disabled = true;
+        setMessage(profileMessage, "Saving…");
+        try {
+          const avatarFile = document.querySelector("#avatar-image").files[0];
+          const avatarPath = avatarFile ? await uploadImage(avatarFile) : profile?.avatar_path || null;
+          const { error } = await supabase.from("profiles").update({
+            display_name: document.querySelector("#display-name").value.trim(),
+            bio: document.querySelector("#profile-bio-input").value.trim(),
+            avatar_path: avatarPath,
+            updated_at: new Date().toISOString()
+          }).eq("id", user.id);
+          if (error) throw error;
+          setMessage(profileMessage, "Profile saved.");
+          await refreshProfile();
+          await loadArticles();
+        } catch (error) {
+          setMessage(profileMessage, error.message || "Could not save your profile.", true);
+        } finally {
+          submit.disabled = false;
+        }
       });
+
+      document.querySelector("#auth-button").addEventListener("click", async () => {
+        if (!user) {
+          setTab("profile");
+          return;
+        }
+        const { error } = await supabase.auth.signOut();
+        if (error) showError(`Could not sign out: ${error.message}`);
+      });
+
+      document.querySelector("#auth-mode").addEventListener("click", () => {
+        creatingAccount = !creatingAccount;
+        document.querySelector("#auth-title").textContent = creatingAccount ? "Create your account" : "Welcome back";
+        document.querySelector("#auth-submit").textContent = creatingAccount ? "Create account" : "Sign in";
+        document.querySelector("#auth-mode").textContent = creatingAccount ? "I already have an account" : "Create account";
+        document.querySelector("#auth-password").autocomplete = creatingAccount ? "new-password" : "current-password";
+        setMessage(authMessage, "");
+      });
+
+      document.querySelector("#auth-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const email = document.querySelector("#auth-email").value.trim();
+        const password = document.querySelector("#auth-password").value;
+        const submit = document.querySelector("#auth-submit");
+        submit.disabled = true;
+        setMessage(authMessage, creatingAccount ? "Creating account…" : "Signing in…");
+        const result = creatingAccount
+          ? await supabase.auth.signUp({ email, password })
+          : await supabase.auth.signInWithPassword({ email, password });
+        submit.disabled = false;
+        if (result.error) {
+          setMessage(authMessage, result.error.message, true);
+          return;
+        }
+        if (creatingAccount && !result.data.session) {
+          setMessage(authMessage, "Check your email to confirm your account, then sign in.");
+        } else {
+          setMessage(authMessage, "You’re signed in.");
+        }
+      });
+
+      if (!configured) {
+        setupNotice.hidden = false;
+        setupNotice.innerHTML = `Supabase is not connected yet. In <code>index.html</code>, replace <code>YOUR_SUPABASE_PROJECT_URL</code> and <code>YOUR_SUPABASE_PUBLIC_ANON_KEY</code> with the values from your Supabase project. Then run the setup SQL from <code>supabase-schema.sql</code> in its SQL Editor.`;
+        updateSignedInState();
+        loadArticles();
+      } else {
+        supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        supabase.auth.onAuthStateChange((_event, session) => {
+          user = session?.user || null;
+          updateSignedInState();
+          window.setTimeout(async () => {
+            await loadArticles();
+            if (!profileView.hidden) await refreshProfile();
+          }, 0);
+        });
+        refreshSession();
+      }
     </script>
   </body>
 </html>
